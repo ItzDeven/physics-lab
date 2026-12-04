@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Kinematics Lab | Projectile Motion</title>
+    <link rel='stylesheet' href='style.css'>
+</head>
+<body>
+    <div class='container'>
+        <header>
+            <h1>Projectile Motion Lab</h1>
+            <p style='color: var(--muted)'>Interactive Kinematics & Dynamics Simulation</p>
+        </header>
+
+        <div class='lab-grid'>
+            <div class='canvas-area'>
+                <canvas id='simCanvas' width='800' height='500'></canvas>
+            </div>
+            <div class='controls'>
+                <div class='control-group'>
+                    <label>Launch Velocity (m/s): <span id='vVal'>40</span></label>
+                    <input type='range' id='velocity' min='10' max='100' value='40'>
+                </div>
+                <div class='control-group'>
+                    <label>Launch Angle (°): <span id='aVal'>45</span></label>
+                    <input type='range' id='angle' min='0' max='90' value='45'>
+                </div>
+
+                <div class='stats-card'>
+                    <p>Max Height: <span id='hMax' class='stat-val'>0</span> m</p>
+                    <p>Range: <span id='rMax' class='stat-val'>0</span> m</p>
+                    <p>Time of Flight: <span id='tFlight' class='stat-val'>0</span> s</p>
+                </div>
+
+                <div class='equation-box'>
+                    <h3 style='margin-bottom:1rem;'>Equation Breakdown</h3>
+                    <div class='eq-item'>
+                        <span class='eq-title'>Initial Velocity Components</span>
+                        v<sub>x</sub> = v₀ cos(θ) <br>
+                        v<sub>y</sub> = v₀ sin(θ)
+                    </div>
+                    <div class='eq-item'>
+                        <span class='eq-title'>Time of Flight (t)</span>
+                        t = (2 * v₀ * sin(θ)) / g
+                    </div>
+                    <div class='eq-item'>
+                        <span class='eq-title'>Max Height (H)</span>
+                        H = (v₀² * sin²(θ)) / (2g)
+                    </div>
+                    <div class='eq-item'>
+                        <span class='eq-title'>Horizontal Range (R)</span>
+                        R = (v₀² * sin(2θ)) / g
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const vInput = document.getElementById('velocity');
+        const aInput = document.getElementById('angle');
+        const vVal = document.getElementById('vVal');
+        const aVal = document.getElementById('aVal');
+
+        const g = 9.81;
+        let animationId;
+
+        function update() {
+            const v0 = parseFloat(vInput.value);
+            const angleDeg = parseFloat(aInput.value);
+            const angleRad = (angleDeg * Math.PI) / 180;
+
+            vVal.innerText = v0;
+            aVal.innerText = angleDeg;
+
+            // Calculations
+            const vy0 = v0 * Math.sin(angleRad);
+            const vx0 = v0 * Math.cos(angleRad);
+            const tFlight = (2 * vy0) / g;
+            const hMax = (vy0 * vy0) / (2 * g);
+            const range = vx0 * tFlight;
+
+            document.getElementById('hMax').innerText = hMax.toFixed(2);
+            document.getElementById('rMax').innerText = range.toFixed(2);
+            document.getElementById('tFlight').innerText = tFlight.toFixed(2);
+
+            draw(v0, angleRad, vx0, vy0, tFlight, range);
+        }
+
+        function draw(v0, rad, vx, vy, tMax, dist) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Ground
+            ctx.strokeStyle = '#333';
+            ctx.beginPath();
+            ctx.moveTo(50, 450);
+            ctx.lineTo(750, 450);
+            ctx.stroke();
+
+            // Draw Trajectory
+            ctx.beginPath();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.moveTo(50, 450);
+
+            for (let t = 0; t <= tMax; t += 0.1) {
+                const x = 50 + (vx * t);
+                const y = 450 - (vy * t - 0.5 * g * t * t);
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw Projectile Point
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(50, 450, 6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        vInput.oninput = update;
+        aInput.oninput = update;
+        window.onload = update;
+    </script>
+</body>
+</html>
